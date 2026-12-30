@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- つるはしの柄が、ローソク足になっている -->
+  <rect x="40" y="40" width="944" height="944" rx="190" fill="#10202f"/>
+  <g stroke="#2b4a66" stroke-width="10">
+    <path d="M40 300H984M40 512H984M40 724H984"/>
+  </g>
+  <g fill="none" stroke="#1fb893" stroke-width="30">
+    <path d="M236 430V520M236 700V800"/>
+    <rect x="176" y="520" width="120" height="180"/>
+  </g>
+  <g stroke="#e8574f" stroke-width="30">
+    <path d="M788 500V800"/>
+    <rect x="728" y="570" width="120" height="140" fill="#e8574f"/>
+  </g>
+  <path d="M512 210V870" stroke="#e9f0f6" stroke-width="44" stroke-linecap="round"/>
+  <rect x="426" y="420" width="172" height="330" rx="10" fill="#ffb52e"/>
+  <path d="M168 372Q512 40 856 372Q512 206 168 372Z" fill="#e9f0f6" stroke="#e9f0f6" stroke-width="26" stroke-linejoin="round"/>
+</svg>

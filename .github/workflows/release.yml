@@ -1,0 +1,76 @@
+# v0.1.0 のようなタグを付けると、3つのOS向けの配布ファイルを作り、「下書き」のリリースに並べる。
+# 公開されるのは、GitHubの画面で下書きを確かめて「Publish release」を押してから。
+name: 配布ファイルを作る
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 公開前の確認
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:release -- --tag="$GITHUB_REF_NAME"
+      - run: npm test
+
+  build:
+    name: 作る（${{ matrix.target }}）
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, target: win }
+          - { os: macos-latest, target: mac }
+          - { os: ubuntu-latest, target: linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.target }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.deb
+            dist/*.AppImage
+          if-no-files-found: error
+
+  draft:
+    name: 下書きのリリースに並べる
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # リリースを作るため
+      id-token: write # 「このリポジトリのソースから作った」という証明を付けるため
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: 指紋（SHA-256）の一覧を作る
+        run: cd files && sha256sum * | tee SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: files/*
+      - name: 下書きを作る
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" files/* --draft --title "EZMiner $GITHUB_REF_NAME" --generate-notes
